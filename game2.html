@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Shooter Game</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: black;
+        }
+        canvas {
+            display: block;
+            margin: auto;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(0,0,0,1) 80%);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let ship = { x: canvas.width / 2, y: canvas.height - 30, width: 50, height: 50 };
+        let bullets = [];
+        let asteroids = [];
+
+        function drawShip() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(ship.x, ship.y, ship.width, ship.height);
+        }
+
+        function drawBullets() {
+            ctx.fillStyle = 'yellow';
+            bullets.forEach(bullet => {
+                ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+            });
+        }
+
+        function drawAsteroids() {
+            ctx.fillStyle = 'grey';
+            asteroids.forEach(asteroid => {
+                ctx.fillRect(asteroid.x, asteroid.y, asteroid.width, asteroid.height);
+            });
+        }
+
+        function update() {
+            for (let bullet of bullets) {
+                bullet.y -= 5;
+            }
+            for (let asteroid of asteroids) {
+                asteroid.y += 2;
+            }
+
+            // Remove off-screen bullets and asteroids
+            bullets = bullets.filter(bullet => bullet.y > 0);
+            asteroids = asteroids.filter(asteroid => asteroid.y < canvas.height);
+        }
+
+        function spawnAsteroid() {
+            asteroids.push({ x: Math.random() * canvas.width, y: 0, width: 50, height: 50 });
+        }
+
+        window.addEventListener('mousemove', (event) => {
+            ship.x = event.clientX - ship.width / 2;
+        });
+
+        window.addEventListener('click', () => {
+            bullets.push({ x: ship.x + ship.width / 2, y: ship.y, width: 5, height: 20 });
+        });
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawShip();
+            drawBullets();
+            drawAsteroids();
+            update();
+            requestAnimationFrame(gameLoop);
+        }
+
+        setInterval(spawnAsteroid, 1000);
+        gameLoop();
+    </script>
+</body>
+</html>
